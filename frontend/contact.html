@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — OptiLoad</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div class="container">
+  <nav class="public-nav">
+    <div class="brand"><span class="mark">O</span> OptiLoad</div>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="actions">
+      <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get started</a>
+    </div>
+  </nav>
+
+  <div class="contact-grid">
+    <div>
+      <div class="page-header" style="padding:20px 0 0;">
+        <div class="eyebrow">Get in touch</div>
+        <h1 style="font-size:30px;">Questions about OptiLoad?</h1>
+      </div>
+      <p style="max-width:420px;">This is a student-built portfolio project demonstrating a full-stack load optimization system. For questions about the project, the algorithm, or a walkthrough, send a message and I'll get back to you.</p>
+      <div class="divider"></div>
+      <p class="text-faint mono" style="font-size:13px;">optiload.project@example.com</p>
+    </div>
+
+    <div class="card">
+      <form id="contactForm" novalidate>
+        <div class="field"><label for="cname">Name</label><input id="cname" required></div>
+        <div class="field"><label for="cemail">Email</label><input id="cemail" type="email" required></div>
+        <div class="field"><label for="cmessage">Message</label><textarea id="cmessage" rows="5" required></textarea></div>
+        <button type="submit" class="btn btn-primary btn-block">Send message</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 OptiLoad. Built as an academic / portfolio project.</span>
+    <span>Smart Load Optimization System</span>
+  </footer>
+</div>
+
+<script src="js/toast.js"></script>
+<script>
+document.getElementById('contactForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  showToast('Message sent — thanks for reaching out!', 'success');
+  e.target.reset();
+});
+</script>
+<script src="js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optimization Result — OptiLoad</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="mark">O</span> OptiLoad</div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" data-page="dashboard.html"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="add-container.html" data-page="add-container.html"><span class="nav-icon">▢</span> Containers</a>
+      <a href="reports.html" data-page="reports.html" class="active"><span class="nav-icon">▤</span> Reports</a>
+      <a href="profile.html" data-page="profile.html"><span class="nav-icon">◑</span> Profile</a>
+      <a href="admin.html" data-page="admin.html" data-admin-only style="display:none;"><span class="nav-icon">⚙</span> Admin</a>
+      <a href="contact.html" data-page="contact.html"><span class="nav-icon">✉</span> Contact</a>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="#" data-logout style="color:var(--danger);"><span class="nav-icon">⏻</span> Log out</a>
+    </div>
+  </aside>
+
+  <div>
+    <div class="topbar">
+      <h1>Optimization Result</h1>
+      <div class="topbar-actions">
+        <button class="theme-toggle" data-theme-toggle>☀</button>
+        <div class="avatar" data-user-initial>U</div>
+      </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+      <div class="skeleton" style="height:200px;"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/ui.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const resultId = params.get('id');
+if (!resultId) window.location.href = 'reports.html';
+
+async function loadResult() {
+  const { result } = await API.get(`/results/${resultId}`);
+
+  const placedItems = result.items.filter(i => i.placed);
+  const unplacedItems = result.items.filter(i => !i.placed);
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="section-title">
+      <h2 style="font-size:20px;">${result.container_name}</h2>
+      <div style="display:flex;gap:10px;">
+        <a href="/api/results/${resultId}/export/pdf" class="btn btn-secondary btn-sm">Export PDF</a>
+        <a href="/api/results/${resultId}/export/excel" class="btn btn-secondary btn-sm">Export Excel</a>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="card" style="display:flex;align-items:center;gap:26px;">
+        <div style="width:150px;height:150px;position:relative;flex-shrink:0;">
+          <canvas id="utilChart"></canvas>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+            <div style="font-family:var(--font-display);font-size:26px;font-weight:700;">${result.utilization_percent}%</div>
+            <div class="text-faint" style="font-size:11px;">UTILIZED</div>
+          </div>
+        </div>
+        <div>
+          <div class="manifest-label">Space Utilization</div>
+          <p style="margin-bottom:0;font-size:13.5px;">${fmtNumber(result.remaining_volume_cm3,0)} cm³ of remaining space out of the container's total volume.</p>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="manifest-card"><div class="manifest-label">Efficiency Score</div><div class="manifest-value">${result.efficiency_score}</div></div>
+        <div class="manifest-card"><div class="manifest-label">Cartons Placed</div><div class="manifest-value text-teal">${result.total_cartons_placed}</div></div>
+        <div class="manifest-card"><div class="manifest-label">Cartons Unplaced</div><div class="manifest-value" style="color:${result.total_cartons_unplaced ? 'var(--danger)' : 'var(--text)'}">${result.total_cartons_unplaced}</div></div>
+        <div class="manifest-card"><div class="manifest-label">Weight Loaded</div><div class="manifest-value">${result.total_weight_kg}<span class="unit">kg</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><h2>Placement detail</h2><span class="text-faint mono" style="font-size:12px;">Algorithm: ${result.algorithm}</span></div>
+      <table>
+        <thead><tr><th>Label</th><th>Dimensions (cm)</th><th>Position (x, y, z)</th><th>Status</th></tr></thead>
+        <tbody>
+          ${placedItems.map(i => `
+            <tr>
+              <td>${i.label}</td>
+              <td class="mono">${i.length_cm}×${i.width_cm}×${i.height_cm}</td>
+              <td class="mono">(${i.position.x}, ${i.position.y}, ${i.position.z})</td>
+              <td><span class="badge badge-success">Placed</span></td>
+            </tr>`).join('')}
+          ${unplacedItems.map(i => `
+            <tr>
+              <td>${i.label}</td>
+              <td class="mono">—</td>
+              <td class="mono">—</td>
+              <td><span class="badge badge-danger">Unplaced</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const ctx = document.getElementById('utilChart');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [result.utilization_percent, Math.max(100 - result.utilization_percent, 0)],
+        backgroundColor: [
+          getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+          getComputedStyle(document.documentElement).getPropertyValue('--surface-2').trim(),
+        ],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      cutout: '76%',
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      animation: { animateRotate: true, duration: 700 },
+    }
+  });
+}
+
+(async function () {
+  const user = await requireAuth();
+  if (!user) return;
+  try { await loadResult(); } catch (err) { showToast(err.message, 'error'); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — OptiLoad</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div class="container">
+  <nav class="public-nav">
+    <div class="brand"><span class="mark">O</span> OptiLoad</div>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="actions">
+      <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get started</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="eyebrow">How it works</div>
+    <h1>The algorithm behind OptiLoad</h1>
+    <p style="max-width:640px;font-size:15.5px;">OptiLoad solves a simplified version of the <strong>3D Container Loading Problem</strong> — a well-studied variant of 3D bin packing. Because the exact problem is NP-hard, OptiLoad uses a constructive heuristic that produces a strong, fast, explainable solution rather than a guaranteed-optimal one.</p>
+  </div>
+
+  <div class="two-col" style="padding:20px 0 60px;">
+    <div class="card">
+      <h3>Extreme Point-Based First-Fit-Decreasing (EP-FFD)</h3>
+      <p><strong>1. Sort cartons by volume, largest first.</strong> Placing big cartons first and letting smaller ones fill the gaps consistently beats packing in arbitrary order.</p>
+      <p><strong>2. Track "extreme points."</strong> Instead of a full 3D occupancy grid, OptiLoad keeps a small list of candidate corner coordinates where the next carton could legally be placed — a technique from Crainic, Perboli &amp; Tadei's 2008 container-loading research.</p>
+      <p><strong>3. Try every orientation.</strong> Each carton can be rotated into up to 6 orientations (unless rotation is disabled), and OptiLoad tries each one at each candidate point, filling the container from the floor up.</p>
+      <p><strong>4. Respect the weight limit.</strong> A carton is only placed if the container's rated max weight isn't exceeded — volume isn't the only constraint that matters in real freight.</p>
+      <p><strong>5. Report what didn't fit.</strong> Cartons that can't be placed anywhere are listed as unplaced, which tells a planner they need a second container or truck run.</p>
+      <div class="divider"></div>
+      <p class="mono text-faint" style="font-size:12.5px;">Time complexity: O(n³) worst case for n carton units — fast enough for a few hundred cartons to resolve in well under a second.</p>
+    </div>
+
+    <div class="card">
+      <h3>Why not an exact solver?</h3>
+      <p>Exact 3D bin-packing solvers exist (e.g. via mixed-integer programming), but they don't scale — solve time can explode past a few dozen items. Heuristics like EP-FFD trade a small amount of optimality for speed and predictability, which is the right trade-off for a planning tool that needs to respond in real time.</p>
+      <div class="divider"></div>
+      <h3>What we'd improve next</h3>
+      <p>A production version could layer on a metaheuristic (simulated annealing or a genetic algorithm) running multiple FFD passes with different sort orders, add multi-container support for shipments too large for one box, and add a real-time 3D viewer of the placement plan.</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 OptiLoad. Built as an academic / portfolio project.</span>
+    <span>Smart Load Optimization System</span>
+  </footer>
+</div>
+<script src="js/ui.js"></script>
+</body>
+</html>

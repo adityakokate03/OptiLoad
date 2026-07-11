@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run Optimization — OptiLoad</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="mark">O</span> OptiLoad</div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" data-page="dashboard.html"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="add-container.html" data-page="add-container.html" class="active"><span class="nav-icon">▢</span> Containers</a>
+      <a href="reports.html" data-page="reports.html"><span class="nav-icon">▤</span> Reports</a>
+      <a href="profile.html" data-page="profile.html"><span class="nav-icon">◑</span> Profile</a>
+      <a href="admin.html" data-page="admin.html" data-admin-only style="display:none;"><span class="nav-icon">⚙</span> Admin</a>
+      <a href="contact.html" data-page="contact.html"><span class="nav-icon">✉</span> Contact</a>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="#" data-logout style="color:var(--danger);"><span class="nav-icon">⏻</span> Log out</a>
+    </div>
+  </aside>
+
+  <div>
+    <div class="topbar">
+      <h1>Run Optimization</h1>
+      <div class="topbar-actions">
+        <button class="theme-toggle" data-theme-toggle>☀</button>
+        <div class="avatar" data-user-initial>U</div>
+      </div>
+    </div>
+
+    <div class="main-content" style="max-width:760px;">
+      <div class="card" id="summaryCard">
+        <div class="skeleton" style="height:20px;width:50%;margin-bottom:14px;"></div>
+        <div class="skeleton" style="height:14px;width:80%;"></div>
+      </div>
+
+      <div class="card" style="margin-top:20px;text-align:center;padding:44px 24px;" id="runCard">
+        <p style="margin-bottom:20px;">Ready to compute the best carton arrangement for this container using the Extreme Point-Based FFD packing algorithm.</p>
+        <button class="btn btn-primary" id="runBtn" style="padding:14px 30px;">Run optimization</button>
+        <div id="runStatus" class="text-faint mono" style="margin-top:16px;font-size:12.5px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/ui.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const containerId = params.get('id');
+if (!containerId) window.location.href = 'add-container.html';
+
+async function loadSummary() {
+  const { container } = await API.get(`/containers/${containerId}`);
+  const totalUnits = container.cartons.reduce((s, c) => s + c.quantity, 0);
+  const totalVolume = container.cartons.reduce((s, c) => s + c.volume_cm3 * c.quantity, 0);
+
+  document.getElementById('summaryCard').innerHTML = `
+    <div class="section-title"><h2>${container.name}</h2><a href="add-cartons.html?id=${containerId}" class="btn btn-ghost btn-sm">Edit cartons</a></div>
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:0;">
+      <div class="manifest-card"><div class="manifest-label">Container Volume</div><div class="manifest-value" style="font-size:20px;">${fmtNumber(container.volume_cm3,0)}<span class="unit">cm³</span></div></div>
+      <div class="manifest-card"><div class="manifest-label">Carton Types</div><div class="manifest-value" style="font-size:20px;">${container.cartons.length}</div></div>
+      <div class="manifest-card"><div class="manifest-label">Total Units</div><div class="manifest-value" style="font-size:20px;">${totalUnits}</div></div>
+    </div>
+  `;
+
+  if (container.cartons.length === 0) {
+    document.getElementById('runCard').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">▤</div>
+        <p>This container has no cartons yet.</p>
+        <a href="add-cartons.html?id=${containerId}" class="btn btn-primary">Add cartons</a>
+      </div>`;
+  }
+}
+
+document.getElementById('runBtn')?.addEventListener('click', async () => {
+  const btn = document.getElementById('runBtn');
+  const status = document.getElementById('runStatus');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Optimizing…';
+  status.textContent = 'Sorting cartons by volume, computing extreme points…';
+  try {
+    const { result } = await API.post(`/optimize/${containerId}`);
+    status.textContent = 'Done. Redirecting to results…';
+    setTimeout(() => { window.location.href = `result.html?id=${result.id}`; }, 400);
+  } catch (err) {
+    showToast(err.message || 'Optimization failed.', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Run optimization';
+    status.textContent = '';
+  }
+});
+
+(async function () {
+  const user = await requireAuth();
+  if (!user) return;
+  try { await loadSummary(); } catch (err) { showToast(err.message, 'error'); }
+})();
+</script>
+</body>
+</html>

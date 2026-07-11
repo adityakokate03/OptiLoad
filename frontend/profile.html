@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — OptiLoad</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="mark">O</span> OptiLoad</div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" data-page="dashboard.html"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="add-container.html" data-page="add-container.html"><span class="nav-icon">▢</span> Containers</a>
+      <a href="reports.html" data-page="reports.html"><span class="nav-icon">▤</span> Reports</a>
+      <a href="profile.html" data-page="profile.html"><span class="nav-icon">◑</span> Profile</a>
+      <a href="admin.html" data-page="admin.html" data-admin-only style="display:none;"><span class="nav-icon">⚙</span> Admin</a>
+      <a href="contact.html" data-page="contact.html"><span class="nav-icon">✉</span> Contact</a>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="#" data-logout style="color:var(--danger);"><span class="nav-icon">⏻</span> Log out</a>
+    </div>
+  </aside>
+
+  <div>
+    <div class="topbar">
+      <h1>Profile</h1>
+      <div class="topbar-actions">
+        <button class="theme-toggle" data-theme-toggle>☀</button>
+        <div class="avatar" data-user-initial>U</div>
+      </div>
+    </div>
+
+    <div class="main-content" style="max-width:520px;">
+      <div class="card">
+        <div class="section-title"><h2>Account details</h2></div>
+        <div class="field"><label>Name</label><input id="name" disabled></div>
+        <div class="field"><label>Email</label><input id="email" disabled></div>
+        <div class="field"><label>Role</label><input id="role" disabled></div>
+        <p class="hint">Editing name/email is a natural next feature — this v1 focuses on the optimization workflow, so account fields are read-only for now.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(async function () {
+  const user = await requireAuth();
+  if (!user) return;
+  document.getElementById('name').value = user.name;
+  document.getElementById('email').value = user.email;
+  document.getElementById('role').value = user.role;
+})();
+</script>
+</body>
+</html>

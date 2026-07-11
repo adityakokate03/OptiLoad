@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — OptiLoad</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="mark">O</span> OptiLoad</div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" data-page="dashboard.html"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="add-container.html" data-page="add-container.html"><span class="nav-icon">▢</span> Containers</a>
+      <a href="reports.html" data-page="reports.html"><span class="nav-icon">▤</span> Reports</a>
+      <a href="profile.html" data-page="profile.html"><span class="nav-icon">◑</span> Profile</a>
+      <a href="admin.html" data-page="admin.html" data-admin-only style="display:none;"><span class="nav-icon">⚙</span> Admin</a>
+      <a href="contact.html" data-page="contact.html"><span class="nav-icon">✉</span> Contact</a>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="#" data-logout style="color:var(--danger);"><span class="nav-icon">⏻</span> Log out</a>
+    </div>
+  </aside>
+
+  <div>
+    <div class="topbar">
+      <h1>Dashboard</h1>
+      <div class="topbar-actions">
+        <button class="theme-toggle" data-theme-toggle>☀</button>
+        <div class="avatar" data-user-initial>U</div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="stat-grid" id="statGrid">
+        <div class="manifest-card"><div class="manifest-label">Total Containers</div><div class="manifest-value skeleton" style="height:32px;width:60%;">&nbsp;</div></div>
+        <div class="manifest-card"><div class="manifest-label">Optimizations Run</div><div class="manifest-value skeleton" style="height:32px;width:60%;">&nbsp;</div></div>
+        <div class="manifest-card"><div class="manifest-label">Avg. Utilization</div><div class="manifest-value skeleton" style="height:32px;width:60%;">&nbsp;</div></div>
+        <div class="manifest-card"><div class="manifest-label">Last Run</div><div class="manifest-value skeleton" style="height:32px;width:60%;">&nbsp;</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="section-title"><h2>Utilization trend</h2><span class="text-faint mono" style="font-size:12px;">Last 8 runs</span></div>
+          <div id="trendChart" style="height:220px;display:flex;align-items:flex-end;gap:8px;"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h2>Quick actions</h2></div>
+          <a href="add-container.html" class="btn btn-primary btn-block" style="margin-bottom:10px;">+ New container</a>
+          <a href="reports.html" class="btn btn-secondary btn-block" style="margin-bottom:10px;">View all reports</a>
+          <a href="about.html" class="btn btn-ghost btn-block">How the algorithm works</a>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="section-title"><h2>Recent activity</h2></div>
+        <table id="activityTable">
+          <thead><tr><th>Container</th><th>Utilization</th><th>Efficiency</th><th>Cartons</th><th>When</th></tr></thead>
+          <tbody id="activityBody">
+            <tr><td colspan="5"><div class="skeleton" style="height:16px;"></div></td></tr>
+          </tbody>
+        </table>
+        <div id="activityEmpty" class="empty-state" style="display:none;">
+          <div class="icon">▢</div>
+          <p>No optimizations yet. Create a container and run your first load plan.</p>
+          <a href="add-container.html" class="btn btn-primary">Create a container</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(async function () {
+  const user = await requireAuth();
+  if (!user) return;
+
+  try {
+    const [{ containers }, { results }] = await Promise.all([
+      API.get('/containers'),
+      API.get('/results'),
+    ]);
+
+    const avgUtil = results.length
+      ? (results.reduce((s, r) => s + r.utilization_percent, 0) / results.length)
+      : 0;
+
+    document.getElementById('statGrid').innerHTML = `
+      <div class="manifest-card"><div class="manifest-label">Total Containers</div><div class="manifest-value">${containers.length}</div></div>
+      <div class="manifest-card"><div class="manifest-label">Optimizations Run</div><div class="manifest-value">${results.length}</div></div>
+      <div class="manifest-card"><div class="manifest-label">Avg. Utilization</div><div class="manifest-value">${fmtNumber(avgUtil)}<span class="unit">%</span></div></div>
+      <div class="manifest-card"><div class="manifest-label">Last Run</div><div class="manifest-value" style="font-size:18px;">${results.length ? timeAgo(results[0].run_at) : '—'}</div></div>
+    `;
+
+    const trend = document.getElementById('trendChart');
+    const recent = results.slice(0, 8).reverse();
+    if (recent.length === 0) {
+      trend.innerHTML = '<div class="empty-state" style="width:100%;padding:20px;"><p>No runs yet — your utilization trend will appear here.</p></div>';
+    } else {
+      recent.forEach(r => {
+        const bar = document.createElement('div');
+        bar.style.flex = '1';
+        bar.style.background = 'var(--accent)';
+        bar.style.borderRadius = '4px 4px 0 0';
+        bar.style.height = Math.max(r.utilization_percent, 3) + '%';
+        bar.title = `${r.container_name}: ${r.utilization_percent}%`;
+        trend.appendChild(bar);
+      });
+    }
+
+    const body = document.getElementById('activityBody');
+    if (results.length === 0) {
+      body.innerHTML = '';
+      document.getElementById('activityTable').style.display = 'none';
+      document.getElementById('activityEmpty').style.display = 'block';
+    } else {
+      body.innerHTML = results.slice(0, 6).map(r => `
+        <tr onclick="window.location.href='result.html?id=${r.id}'" style="cursor:pointer;">
+          <td>${r.container_name}</td>
+          <td><span class="badge badge-success">${r.utilization_percent}%</span></td>
+          <td>${r.efficiency_score}</td>
+          <td>${r.total_cartons_placed} placed${r.total_cartons_unplaced ? `, ${r.total_cartons_unplaced} unplaced` : ''}</td>
+          <td class="text-faint">${timeAgo(r.run_at)}</td>
+        </tr>
+      `).join('');
+    }
+  } catch (err) {
+    showToast(err.message || 'Failed to load dashboard.', 'error');
+  }
+})();
+</script>
+</body>
+</html>

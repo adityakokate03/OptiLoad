@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OptiLoad — Smart Load Optimization System</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<div class="container">
+  <nav class="public-nav">
+    <div class="brand"><span class="mark">O</span> OptiLoad</div>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="actions">
+      <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get started</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">● Container loading, solved</div>
+      <h1>Pack every container like it's the last one you'll need.</h1>
+      <p class="lead">OptiLoad arranges your cartons inside a container using a real 3D bin-packing algorithm — so you know your space utilization, remaining volume, and loading plan before a single box ships.</p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-primary">Start optimizing — it's free</a>
+        <a href="about.html" class="btn btn-secondary">See how it works</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="visual-label"><span>20FT CONTAINER — CROSS SECTION</span><span class="mono">76% FILLED</span></div>
+      <div class="container-diagram" id="heroDiagram"></div>
+    </div>
+  </section>
+
+  <section class="feature-strip">
+    <div class="card">
+      <div class="feature-num">01 — INPUT</div>
+      <h3>Define your container &amp; cartons</h3>
+      <p>Enter container dimensions and weight limits, then list every carton type with its size, weight, and quantity.</p>
+    </div>
+    <div class="card">
+      <div class="feature-num">02 — OPTIMIZE</div>
+      <h3>Run the packing algorithm</h3>
+      <p>An extreme-point-based first-fit-decreasing heuristic arranges cartons floor-up, tracking every placement in 3D space.</p>
+    </div>
+    <div class="card">
+      <div class="feature-num">03 — DECIDE</div>
+      <h3>Read the numbers, export the plan</h3>
+      <p>Get utilization %, remaining space, and an efficiency score — then export a PDF or Excel manifest for your loading crew.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>© 2026 OptiLoad. Built as an academic / portfolio project.</span>
+    <span>Smart Load Optimization System</span>
+  </footer>
+</div>
+
+<script>
+  // Small ambient hero visualization — purely decorative, built from CSS vars.
+  const diagram = document.getElementById('heroDiagram');
+  const blocks = [
+    {w: 14, h: 60, teal: false}, {w: 10, h: 40, teal: true}, {w: 16, h: 75, teal: false},
+    {w: 9, h: 30, teal: true}, {w: 13, h: 55, teal: false}, {w: 11, h: 65, teal: false},
+    {w: 15, h: 45, teal: true}, {w: 10, h: 80, teal: false}, {w: 12, h: 38, teal: false},
+    {w: 14, h: 58, teal: true}, {w: 9, h: 70, teal: false}, {w: 13, h: 50, teal: false}
+  ];
+  let x = 4;
+  blocks.forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'block' + (b.teal ? ' teal' : '');
+    el.style.left = x + 'px';
+    el.style.width = (b.w * 2.4) + 'px';
+    el.style.height = b.h + '%';
+    el.style.animationDelay = (i * 0.05) + 's';
+    diagram.appendChild(el);
+    x += b.w * 2.4 + 3;
+  });
+</script>
+<script src="js/ui.js"></script>
+</body>
+</html>

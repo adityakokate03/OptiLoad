@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in — OptiLoad</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div class="brand" style="display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:18px;">
+      <span class="mark" style="width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-contrast);display:flex;align-items:center;justify-content:center;">O</span>
+      OptiLoad
+    </div>
+    <blockquote>
+      "Every empty cubic centimeter in a container is a cost someone already paid for."
+      <div class="quote-meta">— The problem OptiLoad exists to solve</div>
+    </blockquote>
+  </div>
+
+  <div class="auth-form-col">
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <div class="sub">Log in to run and review your load optimizations.</div>
+
+      <form id="loginForm" novalidate>
+        <div class="field" id="emailField">
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="email" placeholder="you@company.com" required>
+          <div class="error-text">Please enter a valid email address.</div>
+        </div>
+        <div class="field" id="passwordField">
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="current-password" placeholder="••••••••" required>
+          <div class="error-text">Password is required.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Log in</button>
+      </form>
+
+      <div class="auth-switch">Don't have an account? <a href="register.html">Create one</a></div>
+      <p class="hint" style="text-align:center;margin-top:18px;">Demo admin: admin@optiload.dev / Admin@123</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('submitBtn');
+
+  document.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+
+  if (!email) { document.getElementById('emailField').classList.add('has-error'); return; }
+  if (!password) { document.getElementById('passwordField').classList.add('has-error'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    await API.post('/auth/login', { email, password });
+    window.location.href = 'dashboard.html';
+  } catch (err) {
+    showToast(err.message || 'Login failed.', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Log in';
+  }
+});
+</script>
+</body>
+</html>
